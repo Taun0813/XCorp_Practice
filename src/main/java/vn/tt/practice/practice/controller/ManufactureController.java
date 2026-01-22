@@ -8,7 +8,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.tt.practice.practice.dto.ManufactureResponse;
-import vn.tt.practice.practice.mapper.ManufactureMapper;
 import vn.tt.practice.practice.model.Manufacture;
 import vn.tt.practice.practice.service.ManufactureService;
 
@@ -20,7 +19,6 @@ import java.util.UUID;
 public class ManufactureController {
 
     private final ManufactureService manufactureService;
-    private final ManufactureMapper manufactureMapper;
 
     @PostMapping("/add-manufacture")
     public ResponseEntity<ManufactureResponse> addManufacture(@RequestBody Manufacture manufacture) {
@@ -46,8 +44,12 @@ public class ManufactureController {
                                                         @RequestParam(defaultValue = "name") String sortBy,
 
                                                         @RequestParam(defaultValue = "true") boolean ascending) {
-        Sort sort = ascending ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
-
+        Sort sort;
+        if (ascending) {
+            sort = Sort.by(sortBy).ascending();
+        } else {
+            sort = Sort.by(sortBy).descending();
+        }
         Pageable pageable = PageRequest.of(page, size, sort);
 
         return manufactureService.getAllManufacture(pageable);
