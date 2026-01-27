@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.tt.practice.practice.dto.ManufactureResponse;
@@ -39,20 +40,9 @@ public class ManufactureController {
     }
 
     @GetMapping
-    public Page<ManufactureResponse> getAllManufactures(@RequestParam(defaultValue = "0") int page,
-                                                        @RequestParam(defaultValue = "6") int size,
-                                                        @RequestParam(defaultValue = "name") String sortBy,
+    public Page<ManufactureResponse> getAllManufactures(@PageableDefault(size = 6) Pageable pageable) {
 
-                                                        @RequestParam(defaultValue = "true") boolean ascending) {
-        Sort sort;
-        if (ascending) {
-            sort = Sort.by(sortBy).ascending();
-        } else {
-            sort = Sort.by(sortBy).descending();
-        }
-        Pageable pageable = PageRequest.of(page, size, sort);
-
-        return manufactureService.getAllManufacture(pageable);
+        return manufactureService.getAll(pageable);
     }
 
     @PostMapping("/delete/{id}")

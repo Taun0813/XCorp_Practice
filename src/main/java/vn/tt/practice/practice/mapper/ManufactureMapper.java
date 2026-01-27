@@ -8,22 +8,6 @@ import vn.tt.practice.practice.service.ManufactureService;
 
 @Mapper(componentModel = "spring")
 public interface ManufactureMapper {
-
-//    public ManufactureResponse toDto(Manufacture manufacture) {
-//        return new ManufactureResponse(
-//                manufacture.getId(),
-//                manufacture.getName(),
-//                manufacture.getAddress()
-//        );
-//    }
-//
-//    public Manufacture toEntity(ManufactureResponse manufactureResponse) {
-//        Manufacture manufacture = new Manufacture();
-//        manufacture.setId(manufactureResponse.getId());
-//        manufacture.setName(manufactureResponse.getName());
-//        return manufacture;
-//    }
-
     ManufactureResponse toDto(Manufacture entity);
     Manufacture toEntity(ManufactureResponse dto);
 }

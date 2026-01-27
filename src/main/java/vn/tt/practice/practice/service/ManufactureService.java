@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import vn.tt.practice.practice.dto.CarResponse;
 import vn.tt.practice.practice.dto.ManufactureResponse;
 import vn.tt.practice.practice.mapper.ManufactureMapper;
 import vn.tt.practice.practice.model.Manufacture;
@@ -50,7 +51,7 @@ public class ManufactureService {
         }
     }
 
-    public Page<ManufactureResponse> getAllManufacture(Pageable pageable){
+    public Page<ManufactureResponse> getAll(Pageable pageable) {
         return manufactureRepository.findAll(pageable).map(manufactureMapper::toDto);
     }
 

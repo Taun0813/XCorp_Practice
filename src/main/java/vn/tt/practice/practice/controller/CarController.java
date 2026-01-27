@@ -5,8 +5,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import vn.tt.practice.practice.dto.CarFilter;
 import vn.tt.practice.practice.dto.CarRequest;
 import vn.tt.practice.practice.dto.CarResponse;
 import vn.tt.practice.practice.model.Car;
@@ -25,19 +27,18 @@ public class CarController {
     }
 
     @GetMapping
-    public Page<CarResponse> getAllCars(@RequestParam(defaultValue = "0") int page,
-                                @RequestParam(defaultValue = "6") int size,
-                                @RequestParam(defaultValue = "name") String sortBy,
-                                @RequestParam(defaultValue = "true") boolean ascending) {
-        Sort sort;
-        if (ascending) {
-            sort = Sort.by(sortBy).ascending();
-        } else {
-            sort = Sort.by(sortBy).descending();
-        }
-        Pageable pageable = PageRequest.of(page, size, sort);
+    public Page<CarResponse> getAll(
+            @PageableDefault(size = 6) Pageable pageable
+    ) {
+        return carService.getAll(pageable);
+    }
 
-        return carService.getAllProducts(pageable);
+    @PostMapping("/filter")
+    public Page<CarResponse> filterCars(
+            @PageableDefault(size = 6) Pageable pageable,
+            @RequestBody(required = false) CarFilter filter
+    ) {
+        return carService.filterCars(pageable, filter);
     }
 
     @DeleteMapping("/delete/{id}")
