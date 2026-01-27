@@ -20,4 +20,5 @@ public interface CarRepository extends JpaRepository<Car, UUID>, QuerydslPredica
 
     @EntityGraph(attributePaths = "manufacture")
     Page<Car> findAll(Predicate predicate, Pageable pageable);
+
 }

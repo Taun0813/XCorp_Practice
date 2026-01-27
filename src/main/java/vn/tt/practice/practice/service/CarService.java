@@ -67,14 +67,13 @@ public class CarService {
 
     public CarResponse addCar(CarRequest carRequest) {
 
-        CarResponse rp = CarResponse.builder()
-                .name(carRequest.getName())
-                .model(carRequest.getModel())
-                .nameManufacture(manufactureRepository.findNamebyId(carRequest.getManufactureId()))
-                .buyDate(carRequest.getBuyDate())
-                .build();
+        Car car = new Car();
+        car.setName(carRequest.getName());
+        car.setModel(carRequest.getModel());
+        car.setManufacture(manufactureRepository.findById(carRequest.getManufactureId())
+                .orElseThrow(() -> new NullPointerException("Manufacture not found") ));
 
-        return carMapper.toDto(carRepository.save(carMapper.toEntity(rp)));
+        return carMapper.toDto(carRepository.save(car));
     }
 
     public void deleteCar(UUID id) {
