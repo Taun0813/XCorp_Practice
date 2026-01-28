@@ -14,4 +14,5 @@ public class CarResponse {
     private String model;
     private String nameManufacture;
     private LocalDate buyDate;
+    private Long version;
 }

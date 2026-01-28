@@ -8,7 +8,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
-import java.util.Date;
 import java.util.UUID;
 
 @Data
@@ -34,5 +33,8 @@ public class Car {
             foreignKey = @ForeignKey(name = "fk_cars_manufacture")
     )
     private Manufacture manufacture;
+
+    @Version
+    private Long version;
 
 }

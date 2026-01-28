@@ -1,11 +1,13 @@
 package vn.tt.practice.practice.service;
 
 import com.querydsl.core.BooleanBuilder;
+import jakarta.persistence.OptimisticLockException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.ControllerAdvice;
 import vn.tt.practice.practice.dto.CarFilter;
 import vn.tt.practice.practice.dto.CarRequest;
 import vn.tt.practice.practice.dto.CarResponse;
@@ -20,6 +22,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@ControllerAdvice
 public class CarService {
 
     private final CarRepository carRepository;
@@ -79,24 +82,36 @@ public class CarService {
     public void deleteCar(UUID id) {
         Car car = carRepository.findById(id).orElseThrow(() -> new RuntimeException("Car not found"));
         carRepository.delete(car);
-        }
+    }
 
+    @Transactional
     public void editCar(UUID id, CarRequest carRequest) {
-        try {
-            Car existingCar = carRepository.findById(id).orElseThrow(() -> new RuntimeException("Car not found"));
+        Car existingCar = carRepository.findById(id).orElseThrow(() -> new RuntimeException("Car not found"));
 
-            existingCar.setName(carRequest.getName());
-            existingCar.setModel(carRequest.getModel());
-            existingCar.setBuyDate(carRequest.getBuyDate());
-
-            Manufacture manufacture = manufactureRepository.findById(carRequest.getManufactureId())
-                                                            .orElseThrow(() -> new RuntimeException("Manufacture not found"));
-            existingCar.setManufacture(manufacture);
-
-            carRepository.save(existingCar);
-        } catch (Exception e) {
-            throw new RuntimeException("Error updating car: " + e.getMessage());
+        if (carRequest.getVersion() == null) {
+            throw new RuntimeException("Missing version");
         }
+        if (!carRequest.getVersion().equals(existingCar.getVersion())) {
+            throw new OptimisticLockException("Version conflict");
+        }
+
+        if (carRequest.getName() != null) {
+            existingCar.setName(carRequest.getName());
+        }
+        if (carRequest.getModel() != null) {
+            existingCar.setModel(carRequest.getModel());
+        }
+        if (carRequest.getBuyDate() != null) {
+            existingCar.setBuyDate(carRequest.getBuyDate());
+        }
+        if (carRequest.getManufactureId() != null) {
+            Manufacture manufacture = manufactureRepository.findById(carRequest.getManufactureId())
+                    .orElseThrow(() -> new RuntimeException("Manufacture not found"));
+            existingCar.setManufacture(manufacture);
+        }
+
+//        try { Thread.sleep(2000); } catch (InterruptedException ignored) {}
+        carRepository.saveAndFlush(existingCar);
     }
 
 }

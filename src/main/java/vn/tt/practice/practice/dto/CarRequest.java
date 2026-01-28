@@ -15,4 +15,5 @@ public class CarRequest {
     private String model;
     private UUID manufactureId;
     private LocalDate buyDate;
+    private Long version;
 }

@@ -29,4 +29,6 @@ public class Manufacture {
     @OneToMany(mappedBy = "manufacture", fetch = FetchType.LAZY)
     private List<Car> cars = new ArrayList<>();
 
+    @Version
+    private Long version;
 }
